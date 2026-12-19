@@ -38,6 +38,8 @@ replaced before it touches anything.
 - **Readable first.** Editor text is at least **7:1** contrast on its background, and every syntax colour at least
   **4.5:1**, also on the current line, the selection and the paused line. `python3 palettes.py` checks every pair and
   exits non-zero if one fails.
+  `node check/vscode.mjs` then opens VS Code in a throwaway profile, visits nine views and flags any text under 3:1
+  against the background it really sits on.
 - **Colour means something in code.** Keyword, string, number, type, annotation and comment each have one role and one
   colour, the same in IntelliJ, VS Code and Kate.
 - **Every colour comes from the wallpaper.** Sky, cloud, leaf, stone and the cat's fur were sampled, then lightened or
@@ -52,6 +54,8 @@ replaced before it touches anything.
 |---|---|---|
 | `palettes.py`, `gen.py` | KDE colours, Konsole scheme, VS Code extension (`.vsix`) | `python3 gen.py` then `bash apply.sh kuroneko` / `revert` |
 | `jetbrains.py`, `kate.py` | IntelliJ + CLion theme plugin (UI, editor scheme, paw icons), Kate/KWrite theme | `bash apply.sh ide nekodo` (editors only) |
+| `gtk/` | GTK 3/4 stylesheets on KDE's `colors.css` (menu bar fix, libadwaita colours); LibreOffice on its GTK3 backend | part of `bash apply.sh kuroneko` / `revert` |
+| `check/` | VS Code contrast scanner (Node 22+, no packages) | `node check/vscode.mjs ["Wallpaper Nekodo"]` |
 | `terminal/` | starship prompt, fastfetch greeting, Konsole backgrounds | `bash terminal/apply-terminal.sh neko` / `revert` |
 | `desktop/` | Aurorae title bars, Plasma style, cat menu button, clock-pill widget | `bash desktop/apply-desktop.sh neko` / `revert` |
 | `icons/` | icon theme on top of Papirus with cat-ear folders | `bash icons/apply-icons.sh kuro` / `revert` |
@@ -77,6 +81,7 @@ python3 palettes.py                  # contrast check, every pair must say OK
 python3 gen.py                       # builds every target, incl. the JetBrains plugin and the Kate theme
 bash apply.sh kuroneko               # KDE + Konsole + VS Code + IDEs (close the IDEs and Kate first)
 bash apply.sh ide nekodo             # then the Neko-dō look for the editors only
+node check/vscode.mjs                # VS Code contrast scan, exit 1 on text under 2.8:1
 ```
 
 Fonts (all SIL OFL, install per user into `~/.local/share/fonts`):

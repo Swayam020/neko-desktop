@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Apply one wallpaper-theme direction to KDE colours, Konsole (colours + font), VS Code (theme + font) and
-# IntelliJ + CLion (UI theme + editor scheme; editor font stays the bundled JetBrains Mono), Kate + KWrite (editor colours).
+# IntelliJ + CLion (UI theme + editor scheme; editor font stays the bundled JetBrains Mono), Kate + KWrite (editor colours),
+# GTK 3/4 apps + LibreOffice (gtk/: stylesheets on KDE's colors.css, LibreOffice on its GTK3 backend).
 # Run `python3 gen.py` first.
 # Usage: apply.sh aozora|komorebi|kuroneko | revert   (revert = Breeze Light + every other setting as before the first apply)
 #        apply.sh ide nekodo|kuroneko|…   only VS Code, IntelliJ, CLion, Kate, KWrite (+ their editor font); KDE + Konsole untouched.
@@ -17,6 +18,7 @@ vmopts() { ls ~/.config/JetBrains/$1/*64.vmoptions; }   # user vmoptions: holds 
 [[ -f $BK/vscode-settings.json ]] || \cp "$VS" "$BK/vscode-settings.json"
 [[ -f $BK/konsolerc ]] || \cp ~/.config/konsolerc "$BK/konsolerc"
 for f in katerc kwriterc; do [[ -f $BK/$f ]] || \cp ~/.config/$f "$BK/$f"; done
+for v in 3 4; do [[ -f $BK/gtk$v-gtk.css ]] || \cp ~/.config/gtk-$v.0/gtk.css "$BK/gtk$v-gtk.css"; done
 
 if [[ $K == revert ]]; then
   plasma-apply-colorscheme BreezeLight
@@ -28,7 +30,8 @@ if [[ $K == revert ]]; then
     \rm -rf ~/.local/share/JetBrains/$i/wallpaper-theme
   done
   for f in katerc kwriterc; do \cp "$BK/$f" ~/.config/$f; done; \rm -f "$KT"/Wallpaper*.theme
-  echo "Reverted KDE, Konsole, VS Code, IntelliJ, CLion, Kate and KWrite."; exit 0
+  for v in 3 4; do \cp "$BK/gtk$v-gtk.css" ~/.config/gtk-$v.0/gtk.css; done; \rm -f ~/.config/environment.d/libreoffice.conf
+  echo "Reverted KDE, Konsole, VS Code, IntelliJ, CLion, Kate, KWrite, GTK and LibreOffice."; exit 0
 fi
 read -r NAME FONT < <(cd "$HERE" && python3 -c "from palettes import DIRECTIONS as D; d=D['$K']; print(d['name'], d.get('family', d['font']))") \
   || { echo "usage: $0 aozora|komorebi|kuroneko|revert"; exit 1; }
@@ -45,6 +48,10 @@ while IFS='=' read -r key val; do
 done < <(sed -n '/^\[Colors:Header\]\[Inactive\]/,/^$/{/=/p}' "$OUT/Wallpaper$NAME.colors")
 dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0
 qdbus-qt6 org.kde.KWin /KWin reconfigure
+# GTK: Breeze theme + our stylesheets (they only use KDE's colors.css names) + LibreOffice on its GTK3 backend (gtk/*)
+gdbus call --session --dest org.kde.GtkConfig --object-path /GtkConfig --method org.kde.GtkConfig.setGtkTheme Breeze >/dev/null
+for v in 3 4; do \cp "$HERE/gtk/gtk$v.css" ~/.config/gtk-$v.0/gtk.css; done
+mkdir -p ~/.config/environment.d; \cp "$HERE/gtk/libreoffice.conf" ~/.config/environment.d/
 
 # Konsole: profile "Wallpaper" = Titus Light + this colour scheme + this font
 \cp "$OUT/wallpaper-$K.colorscheme" ~/.local/share/konsole/

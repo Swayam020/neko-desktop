@@ -1,0 +1,12 @@
+/* GTK 3 user stylesheet, installed to ~/.config/gtk-3.0/gtk.css by apply.sh.
+ * colors.css is written by KDE on every colour-scheme apply (the *_breeze names), so nothing here holds a palette value.
+ * Breeze GTK paints the menu bar and header bar with the Header colours but leaves their text at the Window text colour.
+ * Stock Breeze has light headers, so that never shows; ours are dark, which made menus dark-on-dark (19 Dec). */
+@import 'colors.css';
+
+menubar > menuitem, .menubar > menuitem,
+headerbar stackswitcher button:checked, .titlebar stackswitcher button:checked {
+  color: @theme_header_foreground_breeze; }
+
+menubar > menuitem:backdrop, .menubar > menuitem:backdrop {
+  color: @theme_unfocused_fg_color_breeze; }

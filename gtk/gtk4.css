@@ -1,0 +1,37 @@
+/* GTK 4 user stylesheet, installed to ~/.config/gtk-4.0/gtk.css by apply.sh. Same idea as gtk3.css: only KDE's
+ * *_breeze names from colors.css, so it follows whichever scheme is applied.
+ * Plain GTK 4 apps use the Breeze theme (menu bar fix below). libadwaita apps ignore the theme and read the named
+ * colours further down; they replace a leftover Matugen palette that forced dark purple on them (19 Dec). */
+@import 'colors.css';
+
+menubar > item, .menubar > item,
+headerbar stackswitcher button:checked, .titlebar stackswitcher button:checked {
+  color: @theme_header_foreground_breeze; }
+
+@define-color accent_color @theme_selected_bg_color_breeze;
+@define-color accent_bg_color @theme_selected_bg_color_breeze;
+@define-color accent_fg_color @theme_selected_fg_color_breeze;
+@define-color destructive_color @error_color_breeze;
+@define-color destructive_bg_color @error_color_breeze;
+@define-color destructive_fg_color #ffffff;
+@define-color success_color @success_color_breeze;
+@define-color warning_color @warning_color_breeze;
+@define-color error_color @error_color_breeze;
+
+@define-color window_bg_color @theme_bg_color_breeze;
+@define-color window_fg_color @theme_fg_color_breeze;
+@define-color view_bg_color @theme_base_color_breeze;
+@define-color view_fg_color @theme_text_color_breeze;
+@define-color headerbar_bg_color @theme_header_background_breeze;
+@define-color headerbar_fg_color @theme_header_foreground_breeze;
+@define-color headerbar_backdrop_color @theme_header_background_backdrop_breeze;
+@define-color headerbar_border_color @theme_header_background_breeze;
+@define-color sidebar_bg_color @theme_bg_color_breeze;
+@define-color sidebar_fg_color @theme_fg_color_breeze;
+@define-color sidebar_backdrop_color @theme_bg_color_breeze;
+@define-color card_bg_color @theme_base_color_breeze;
+@define-color card_fg_color @theme_text_color_breeze;
+@define-color dialog_bg_color @theme_bg_color_breeze;
+@define-color dialog_fg_color @theme_fg_color_breeze;
+@define-color popover_bg_color @theme_base_color_breeze;
+@define-color popover_fg_color @theme_text_color_breeze;

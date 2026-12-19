@@ -2,7 +2,9 @@
 Output: out/Wallpaper<Name>.colors, out/wallpaper-<key>.colorscheme, out/wallpaper-themes.vsix (+ jetbrains.py, kate.py)"""
 import configparser, json, zipfile
 from pathlib import Path
-from palettes import DIRECTIONS
+from palettes import DIRECTIONS, contrast
+
+VERSION = "0.1.5"   # bump on every theme change: VS Code keeps its cached theme while the version stays the same
 
 OUT = Path(__file__).parent / "out"
 RED, RED_LIGHT = "#B23A2E", "#D0574A"          # errors: the wallpaper has no red; kept recognisable
@@ -91,7 +93,11 @@ def vscode(k, d):
         # read on the light tab too: dark sidebar gets a light sky selection pill with dark text
         "list.inactiveSelectionBackground": d["select_bg"] if dark else mix(d["accent"], side_bg, 0.75),
         "list.inactiveSelectionForeground": d["fg"],
-        "list.hoverBackground": mix(d["accent"], side_bg, 0.88),
+        # 19 Dec: 1.151 also paints the focused row of light pop-up menus (agent mode picker) and secondary buttons
+        # with the hover colour, so it is a translucent tint that reads on the dark sidebar and on light pop-ups
+        "list.hoverBackground": d.get("dark_accent", d["accent"]) + "38",
+        "button.secondaryBackground": mix(d["accent"], d["bg"], 0.82), "button.secondaryForeground": d["fg"],
+        "button.secondaryHoverBackground": mix(d["accent"], d["bg"], 0.7),
         "titleBar.activeBackground": chrome["bg"], "titleBar.activeForeground": chrome["fg"],
         "titleBar.inactiveBackground": d["window"], "titleBar.inactiveForeground": d["muted"],
         "statusBar.background": chrome["bg"], "statusBar.foreground": chrome["fg"],
@@ -111,6 +117,22 @@ def vscode(k, d):
         "input.background": d["bg"], "dropdown.background": d["bg"], "widget.shadow": "#20282826",
         "editorError.foreground": RED, "editorWarning.foreground": s["number"], "editorInfo.foreground": d["accent"],
     }
+    if dark:
+        # 19 Dec, his pick: keep dark side bars beside the light editor and panel. VS Code 1.151 colours some text
+        # with one key on both surfaces (active panel/Chat tab, git file names, descriptions), so those get the
+        # mid tone of their hue that reads best on both (about 3.6:1 each side)
+        def both(a, b):
+            return max((mix(a, b, t / 100) for t in range(101)),
+                       key=lambda x: min(contrast(x, side_bg), contrast(x, d["bg"])))
+        tab = both(d.get("dark_accent", d["accent"]), d["accent"])
+        c.update({"modernSideBar.foreground": side_fg,          # chat welcome title in the Chat bar
+                  "surface.foreground": d["fg"],                # floating bottom panel text, else sideBar.foreground
+                  "modernTab.activeForeground": tab, "modernTab.hoverForeground": tab,
+                  "gitDecoration.modifiedResourceForeground": both("#E0B45A", s["annotation"]),
+                  "gitDecoration.untrackedResourceForeground": both("#9EB060", s["string"]),
+                  "gitDecoration.addedResourceForeground": both("#9EB060", s["string"]),
+                  "gitDecoration.ignoredResourceForeground": both("#AFC0C4", d["muted"]),
+                  "descriptionForeground": both("#AFC0C4", d["muted"])})
     def st(key):
         return " ".join(x for x, on in (("bold", key in d["bold"]), ("italic", key in d["italic"])) if on) or ""
     tok = lambda scope, key: {"scope": scope, "settings": {"foreground": s[key], "fontStyle": st(key)}}
@@ -131,13 +153,13 @@ def vscode(k, d):
 
 
 def vsix():
-    pkg = {"name": "wallpaper-themes", "displayName": "Wallpaper Themes", "publisher": "swayam", "version": "0.1.0",
+    pkg = {"name": "wallpaper-themes", "displayName": "Wallpaper Themes", "publisher": "swayam", "version": VERSION,
            "engines": {"vscode": "^1.80.0"}, "categories": ["Themes"],
            "contributes": {"themes": [{"label": f"Wallpaper {d['name']}", "uiTheme": "vs", "path": f"./themes/{k}.json"}
                                       for k, d in DIRECTIONS.items()]}}
     man = ('<?xml version="1.0" encoding="utf-8"?><PackageManifest Version="2.0.0" '
            'xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011"><Metadata>'
-           '<Identity Language="en-US" Id="wallpaper-themes" Version="0.1.0" Publisher="swayam"/>'
+           f'<Identity Language="en-US" Id="wallpaper-themes" Version="{VERSION}" Publisher="swayam"/>'
            '<DisplayName>Wallpaper Themes</DisplayName><Description xml:space="preserve">Swayam wallpaper themes</Description>'
            '<Categories>Themes</Categories><Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.80.0"/>'
            '</Properties></Metadata><Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation>'

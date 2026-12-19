@@ -9,9 +9,11 @@ WallpaperItem {
     readonly property bool lock: root.configuration.mode === "lock"
     readonly property int dot: Math.max(1, Math.round(height / 360))
     readonly property real gridW: width / dot          // dots across this screen (640 on 16:9)
-    property real t: 0                                  // seconds, drives the cloud drift
-
-    NumberAnimation on t { from: 0; to: 3600; duration: 3600000; loops: Animation.Infinite }
+    // One 4 Hz tick drives everything, and positions snap to whole dots. A frame animation repainted both screens
+    // 60x a second for as long as the screen stayed locked, though a cloud only moves one dot every 2-4 s (19 Dec).
+    property int tick: 0
+    readonly property real t: tick / 4                   // seconds, drives the cloud drift
+    Timer { interval: 250; repeat: true; running: true; onTriggered: root.tick = (root.tick + 1) % 14400 }
 
     Rectangle { anchors.fill: parent; color: "@SKY@" }
 
@@ -25,7 +27,7 @@ WallpaperItem {
             smooth: false
             width: sourceSize.width * c[1] * root.dot; height: sourceSize.height * c[1] * root.dot
             readonly property real span: root.gridW + sourceSize.width * c[1]
-            x: ((((c[2] + root.t * c[4]) % span) + span) % span - sourceSize.width * c[1]) * root.dot
+            x: Math.floor((((c[2] + root.t * c[4]) % span) + span) % span - sourceSize.width * c[1]) * root.dot
             y: root.height - (360 - c[3]) * root.dot
         }
     }
@@ -47,20 +49,12 @@ WallpaperItem {
             width: sourceSize.width * s * root.dot; height: sourceSize.height * s * root.dot
             readonly property real baseX: root.width - (640 - @ZX@ - index * 14) * root.dot
             readonly property real baseY: root.height - (360 - @ZY@ + index * 22) * root.dot
-            x: baseX; y: baseY; opacity: 0
-            SequentialAnimation {
-                running: true; loops: Animation.Infinite
-                PauseAnimation { duration: index * 1100 }
-                ParallelAnimation {
-                    NumberAnimation { target: z; property: "opacity"; from: 0; to: 1; duration: 700 }
-                    NumberAnimation { target: z; property: "y"; from: z.baseY; to: z.baseY - 6 * root.dot; duration: 3300 }
-                    SequentialAnimation {
-                        PauseAnimation { duration: 2000 }
-                        NumberAnimation { target: z; property: "opacity"; to: 0; duration: 1300 }
-                    }
-                }
-                PauseAnimation { duration: (2 - index) * 1100 }
-            }
+            // 5.5 s cycle, staggered 1.1 s per Z: fade in 0.7 s, rise 6 dots over 3.3 s, fade out from 2 s, in quarter steps
+            readonly property int p: ((root.tick * 250 - index * 1100) % 5500 + 5500) % 5500
+            x: baseX
+            y: baseY - Math.min(6, Math.floor(6 * p / 3300)) * root.dot
+            opacity: p >= 3300 ? 0 : p < 700 ? Math.round(4 * p / 700) / 4
+                     : p < 2000 ? 1 : Math.round(4 * (1 - (p - 2000) / 1300)) / 4
         }
     }
 }

@@ -4,7 +4,7 @@ import configparser, json, zipfile
 from pathlib import Path
 from palettes import DIRECTIONS, contrast
 
-VERSION = "0.1.6"   # bump on every theme change: VS Code keeps its cached theme while the version stays the same
+VERSION = "0.1.7"   # bump on every theme change: VS Code keeps its cached theme while the version stays the same
 
 OUT = Path(__file__).parent / "out"
 RED, RED_LIGHT = "#B23A2E", "#D0574A"          # errors: the wallpaper has no red; kept recognisable
@@ -139,7 +139,9 @@ def vscode(k, d):
                   "gitDecoration.untrackedResourceForeground": both("#9EB060", s["string"]),
                   "gitDecoration.addedResourceForeground": both("#9EB060", s["string"]),
                   "gitDecoration.ignoredResourceForeground": both("#AFC0C4", d["muted"]),
-                  "descriptionForeground": both("#AFC0C4", d["muted"])})
+                  "descriptionForeground": both("#AFC0C4", d["muted"]),
+                  # toolbar labels (branch picker, Chat footer) use the icon colour on the dark bars too
+                  "icon.foreground": both("#AFC0C4", d["muted"])})
     def st(key):
         return " ".join(x for x, on in (("bold", key in d["bold"]), ("italic", key in d["italic"])) if on) or ""
     tok = lambda scope, key: {"scope": scope, "settings": {"foreground": s[key], "fontStyle": st(key)}}

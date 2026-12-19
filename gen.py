@@ -4,7 +4,7 @@ import configparser, json, zipfile
 from pathlib import Path
 from palettes import DIRECTIONS, contrast
 
-VERSION = "0.1.7"   # bump on every theme change: VS Code keeps its cached theme while the version stays the same
+VERSION = "0.1.16"   # bump on every theme change: VS Code keeps its cached theme while the version stays the same
 
 OUT = Path(__file__).parent / "out"
 RED, RED_LIGHT = "#B23A2E", "#D0574A"          # errors: the wallpaper has no red; kept recognisable
@@ -105,7 +105,12 @@ def vscode(k, d):
         "button.secondaryBackground": mix(d["accent"], d["bg"], 0.82), "button.secondaryForeground": d["fg"],
         "button.secondaryHoverBackground": mix(d["accent"], d["bg"], 0.7),
         "titleBar.activeBackground": chrome["bg"], "titleBar.activeForeground": chrome["fg"],
-        "titleBar.inactiveBackground": d["window"], "titleBar.inactiveForeground": d["muted"],
+        # unfocused: the same bar, not the light window colour. 1.151 dims the unfocused bar to 60% and the agent label
+        # by 60% again, so its text (titleBar.inactiveForeground, and commandCenter.foreground for the label) is the bar's
+        # extreme (white on ink) to stay over 3:1 after both (19 Dec)
+        "titleBar.inactiveBackground": chrome["bg"],
+        "titleBar.inactiveForeground": max(("#FFFFFF", "#000000"), key=lambda x: contrast(x, chrome["bg"])),
+        "commandCenter.foreground": max(("#FFFFFF", "#000000"), key=lambda x: contrast(x, chrome["bg"])),  # agent label
         "statusBar.background": chrome["bg"], "statusBar.foreground": chrome["fg"],
         # 19 Dec: with no folder open VS Code fell back to its own purple status bar
         "statusBar.noFolderBackground": chrome["bg"], "statusBar.noFolderForeground": chrome["fg"],
@@ -127,21 +132,32 @@ def vscode(k, d):
         # 19 Dec, his pick: keep dark side bars beside the light editor and panel. VS Code 1.151 colours some text
         # with one key on both surfaces (active panel/Chat tab, git file names, descriptions), so those get the
         # mid tone of their hue that reads best on both (about 3.6:1 each side)
-        def both(a, b):
+        def both(a, b, *more):
             return max((mix(a, b, t / 100) for t in range(101)),
-                       key=lambda x: min(contrast(x, side_bg), contrast(x, d["bg"])))
-        tab = both(d.get("dark_accent", d["accent"]), d["accent"])
+                       key=lambda x: min(contrast(x, bg) for bg in (side_bg, d["bg"], *more)))
+        # active tabs and selected git-coloured files also sit on the selection tint (Settings' User tab, Explorer)
+        tab = both(d.get("dark_accent", d["accent"]), d["accent"], d["select_bg"])
         c.update({"modernSideBar.foreground": side_fg,          # chat welcome title in the Chat bar
                   "surface.foreground": d["fg"],                # floating bottom panel text, else sideBar.foreground
                   "modernTab.activeForeground": tab, "modernTab.hoverForeground": tab,
                   "textLink.foreground": tab, "textLink.activeForeground": tab,   # links sit in the side bar too
-                  "gitDecoration.modifiedResourceForeground": both("#E0B45A", s["annotation"]),
-                  "gitDecoration.untrackedResourceForeground": both("#9EB060", s["string"]),
-                  "gitDecoration.addedResourceForeground": both("#9EB060", s["string"]),
-                  "gitDecoration.ignoredResourceForeground": both("#AFC0C4", d["muted"]),
+                  "gitDecoration.modifiedResourceForeground": both("#E0B45A", s["annotation"], d["select_bg"]),
+                  "gitDecoration.untrackedResourceForeground": both("#9EB060", s["string"], d["select_bg"]),
+                  "gitDecoration.addedResourceForeground": both("#9EB060", s["string"], d["select_bg"]),
+                  "gitDecoration.ignoredResourceForeground": both("#AFC0C4", d["muted"], d["select_bg"]),
                   "descriptionForeground": both("#AFC0C4", d["muted"]),
                   # toolbar labels (branch picker, Chat footer) use the icon colour on the dark bars too
-                  "icon.foreground": both("#AFC0C4", d["muted"])})
+                  "icon.foreground": both("#AFC0C4", d["muted"]),
+                  # text boxes are dark ink (his pick 19 Dec): the file chip in the Chat input inherits the bar's
+                  # light text and has no key of its own. Find + palette fields go dark too; Settings keeps light boxes
+                  "input.background": mix(side_bg, "#FFFFFF", 0.06), "input.foreground": side_fg,
+                  "input.placeholderForeground": "#AFC0C4",
+                  "settings.textInputBackground": d["bg"], "settings.textInputForeground": d["fg"],
+                  "settings.numberInputBackground": d["bg"], "settings.numberInputForeground": d["fg"],
+                  # commit/Chat boxes show their placeholder in the editor key, which empty editors use too; notices
+                  # inside the Chat input take agentsChatInput.background, so they stay light where their text reads
+                  "editor.placeholder.foreground": both("#AFC0C4", d["muted"], mix(side_bg, "#FFFFFF", 0.06)),
+                  "agentsChatInput.background": d["bg"], "agentsChatInput.foreground": d["fg"]})
     def st(key):
         return " ".join(x for x, on in (("bold", key in d["bold"]), ("italic", key in d["italic"])) if on) or ""
     tok = lambda scope, key: {"scope": scope, "settings": {"foreground": s[key], "fontStyle": st(key)}}

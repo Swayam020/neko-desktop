@@ -6,7 +6,7 @@ icons (theme.json "icons"), and out/nekodo-cat.png, which apply.sh hands to Inte
 import json, sys, zipfile
 from pathlib import Path
 from gen import OUT, RED, mix, ansi
-from palettes import DIRECTIONS
+from palettes import DIRECTIONS, contrast
 
 sys.path += [str(Path(__file__).parent / "pointer"), str(Path(__file__).parent / "desktop")]   # appended: no shadowing
 
@@ -19,8 +19,10 @@ def ui(d):
     hdr, hfg = d["header"], d["header_fg"]
     sel_inactive = mix(d["select_bg"], d["bg"], 0.5)
     sb = d.get("side", d["bg"])   # tool windows / tree; the editor page stays d["bg"]
+    # grey info text also sits on the darker frame (status strip): darken it just enough for 4.5:1 there (19 Dec)
+    info = next(mix(d["muted"], d["fg"], t / 100) for t in range(101) if contrast(mix(d["muted"], d["fg"], t / 100), frame) >= 4.5)
     return {
-        "*": {"background": d["bg"], "foreground": d["fg"], "infoForeground": d["muted"],
+        "*": {"background": d["bg"], "foreground": d["fg"], "infoForeground": info,
               "selectionBackground": d["select_bg"], "selectionForeground": d["fg"],
               "selectionInactiveBackground": sel_inactive, "selectionInactiveForeground": d["fg"],
               "inactiveBackground": d["window"], "disabledBackground": d["window"],

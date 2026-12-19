@@ -34,7 +34,8 @@ def manifest():
                   tab_background_text=p["tab_bg_text"], tab_background_text_inactive="#A9B8BC",
                   tab_background_text_incognito=p["tab_bg_text"], bookmark_text=p["bookmark"],
                   omnibox_background=p["omni"], omnibox_text=p["omni_text"],
-                  ntp_background="#5A9CC8", ntp_text="#FFFFFF", ntp_link="#FFFFFF")
+                  # deeper sky: white new-tab text needs 4.5:1 where the page shows past the image (was #5A9CC8, 2.99:1)
+                  ntp_background="#3A78A3", ntp_text="#FFFFFF", ntp_link="#FFFFFF")
     m = {"manifest_version": 3, "name": "Neko", "version": "1.0",
          "description": "Kuroneko desktop: ink-black tab strip like the Neko title bars, the wallpaper's cat on every new tab.",
          "theme": {"images": {"theme_ntp_background": "images/ntp.png"},

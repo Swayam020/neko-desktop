@@ -52,6 +52,8 @@ qdbus-qt6 org.kde.KWin /KWin reconfigure
 gdbus call --session --dest org.kde.GtkConfig --object-path /GtkConfig --method org.kde.GtkConfig.setGtkTheme Breeze >/dev/null
 for v in 3 4; do \cp "$HERE/gtk/gtk$v.css" ~/.config/gtk-$v.0/gtk.css; done
 mkdir -p ~/.config/environment.d; \cp "$HERE/gtk/libreoffice.conf" ~/.config/environment.d/
+# snaps (MySQL Workbench): snapd links the host gtk.css + settings.ini into the snap's home, not the colors.css it imports
+for d in ~/snap/*/current/.config/gtk-3.0; do [[ -L $d/gtk.css ]] && ln -sfn ~/.config/gtk-3.0/colors.css "$d/colors.css"; done
 
 # Konsole: profile "Wallpaper" = Titus Light + this colour scheme + this font
 \cp "$OUT/wallpaper-$K.colorscheme" ~/.local/share/konsole/

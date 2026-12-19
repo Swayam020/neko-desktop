@@ -4,7 +4,7 @@ import configparser, json, zipfile
 from pathlib import Path
 from palettes import DIRECTIONS, contrast
 
-VERSION = "0.1.5"   # bump on every theme change: VS Code keeps its cached theme while the version stays the same
+VERSION = "0.1.6"   # bump on every theme change: VS Code keeps its cached theme while the version stays the same
 
 OUT = Path(__file__).parent / "out"
 RED, RED_LIGHT = "#B23A2E", "#D0574A"          # errors: the wallpaper has no red; kept recognisable
@@ -33,14 +33,20 @@ def kde(k, d):
     group("Colors:Window", d["window"], d["alt"], d["fg"], d["muted"])
     group("Colors:View", d["bg"], d["alt"], d["fg"], d["muted"])
     group("Colors:Button", d["alt"], d["header"] if not dark_hdr else d["window"], d["fg"], d["muted"])
-    group("Colors:Selection", d["accent"], d["select_bg"], "#FFFFFF", mix("#FFFFFF", d["accent"], 0.25), "#FFFFFF")
+    # 19 Dec contrast pass: the alternate selection was the light select_bg under white text (1.3:1), and the
+    # link/state colours inside a selected row were near the selection colour itself, so they get light tints
+    group("Colors:Selection", d["accent"], mix(d["accent"], "#000000", 0.12), "#FFFFFF",
+          mix("#FFFFFF", d["accent"], 0.25), "#FFFFFF")
+    cp["Colors:Selection"].update(ForegroundLink=rgb("#FFFFFF"), ForegroundVisited=rgb("#E4EDF1"),
+                                  ForegroundNegative=rgb("#FFD2CC"), ForegroundNeutral=rgb("#FFE7B0"),
+                                  ForegroundPositive=rgb("#E2F5C0"))
     for sec in ("Colors:Header", "Colors:Header][Inactive"):
         group(sec, d["header"], d["header"], d["header_fg"], hdr_muted, hdr_accent)
     group("Colors:Tooltip", "#202828", "#2A3434", "#E4EDF1", "#AFC0C4", "#B9D35A")
     group("Colors:Complementary", "#202828", "#2A3434", "#E4EDF1", "#AFC0C4", "#B9D35A")
     for sec in ("Colors:Header", "Colors:Header][Inactive", "Colors:Tooltip", "Colors:Complementary"):
         if dark_hdr or sec in ("Colors:Tooltip", "Colors:Complementary"):
-            cp[sec].update(ForegroundLink=rgb("#8CC8F0"), ForegroundPositive=rgb("#9EB060"),
+            cp[sec].update(ForegroundLink=rgb("#8CC8F0"), ForegroundVisited=rgb("#B4BEEA"), ForegroundPositive=rgb("#9EB060"),
                            ForegroundNeutral=rgb("#E0B45A"), ForegroundNegative=rgb("#F07A6E"))
     cp["General"].update(ColorScheme=f"Wallpaper{d['name']}", Name=f"Wallpaper {d['name']}")
     cp["WM"].update(activeBackground=rgb(d["header"]), activeForeground=rgb(d["header_fg"]),
@@ -68,7 +74,7 @@ def konsole(k, d):
     block("Background", d["bg"]); block("BackgroundIntense", d["alt"]); block("BackgroundFaint", d["bg"])
     block("Foreground", d["fg"]); block("ForegroundIntense", d["fg"], True); block("ForegroundFaint", d["muted"])
     for i, c in enumerate(base):
-        block(f"Color{i}", c); block(f"Color{i}Intense", bright[i], i == 0); block(f"Color{i}Faint", mix(c, d["bg"], 0.35))
+        block(f"Color{i}", c); block(f"Color{i}Intense", bright[i], i == 0); block(f"Color{i}Faint", mix(c, d["bg"], 0.2))   # 0.35 fell under 3:1 (19 Dec)
     lines.append(f"[General]\nBlur=false\nColorRandomization=false\nDescription=Wallpaper {d['name']}\nOpacity=1\nWallpaper=\n")
     (OUT / f"wallpaper-{k}.colorscheme").write_text("\n".join(lines))
 
@@ -128,6 +134,7 @@ def vscode(k, d):
         c.update({"modernSideBar.foreground": side_fg,          # chat welcome title in the Chat bar
                   "surface.foreground": d["fg"],                # floating bottom panel text, else sideBar.foreground
                   "modernTab.activeForeground": tab, "modernTab.hoverForeground": tab,
+                  "textLink.foreground": tab, "textLink.activeForeground": tab,   # links sit in the side bar too
                   "gitDecoration.modifiedResourceForeground": both("#E0B45A", s["annotation"]),
                   "gitDecoration.untrackedResourceForeground": both("#9EB060", s["string"]),
                   "gitDecoration.addedResourceForeground": both("#9EB060", s["string"]),

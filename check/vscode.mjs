@@ -1,5 +1,6 @@
-// Contrast check for the installed VS Code theme. Starts VS Code in a throwaway profile, visits the main views,
-// runs scan.js in each and prints text under 3:1. Exit 1 if anything under 2.8:1 is not a known, accepted spot.
+// Contrast check for the installed VS Code theme. Starts VS Code in a throwaway profile, visits the main views and the
+// unfocused title bar, runs scan.js in each and prints text under 3:1. Exit 1 if anything under 2.8:1 is not a known,
+// accepted spot.
 // Usage: node check/vscode.mjs ["Wallpaper Nekodo"]      (needs node >= 22 for the built-in WebSocket)
 // Try colours before editing gen.py: CHECK_COLORS='{"textLink.foreground":"#3F6B1C"}' node check/vscode.mjs
 import { spawn } from 'node:child_process';
@@ -14,15 +15,19 @@ const SCAN = fs.readFileSync(path.join(HERE, 'scan.js'), 'utf8');
 const KNOWN = [
   [/line-numbers/, 'line numbers are muted on purpose'],
   [/TextEditorDecorationType/, 'colour swatch: text drawn on its own colour'],
-  [/monaco-highlighted-label/, 'file chip in the Chat input inherits the side bar text colour', 'auxiliarybar'],
 ];
 const VIEWS = [   // [name, key, code, keyCode, modifiers (2 ctrl, 1 alt, 8 shift)]
   ['explorer'], ['search', 'f', 'KeyF', 70, 10], ['source control', 'g', 'KeyG', 71, 10],
   ['run', 'd', 'KeyD', 68, 10], ['extensions', 'x', 'KeyX', 88, 10], ['problems', 'm', 'KeyM', 77, 10],
   ['chat', 'i', 'KeyI', 73, 3], ['settings', ',', 'Comma', 188, 2], ['command palette', 'p', 'KeyP', 80, 10],
+  ['unfocused window'],   // title bar in its .inactive state (dimmed to 60%), forced since the test window keeps focus
 ];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// A test window left on this port would answer instead of ours and show a stale theme (19 Dec), so refuse to start
+if (await fetch(`http://127.0.0.1:${PORT}/json/version`).then(() => true, () => false)) {
+  console.error(`port ${PORT} is busy: close the old test window (pgrep -af theme-check) and retry`); process.exit(2);
+}
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-check-'));
 fs.mkdirSync(path.join(profile, 'User'));
 fs.writeFileSync(path.join(profile, 'User', 'settings.json'), JSON.stringify({
@@ -32,6 +37,7 @@ fs.writeFileSync(path.join(profile, 'User', 'settings.json'), JSON.stringify({
 const code = spawn('/usr/share/code/code', ['--user-data-dir', profile, `--remote-debugging-port=${PORT}`,
   '--new-window', REPO, path.join(REPO, 'gen.py')], { stdio: 'ignore', detached: true });
 const stop = () => { try { process.kill(-code.pid, 'SIGTERM'); } catch { /* already gone */ } };
+process.on('exit', stop);
 
 let ws;
 for (let i = 0; i < 40 && !ws; i++) {
@@ -57,6 +63,9 @@ const active = await call('Runtime.evaluate', { expression:
   "getComputedStyle(document.querySelector('.monaco-workbench')).getPropertyValue('--vscode-editor-background')",
   returnByValue: true });
 console.log(`theme: ${THEME} (editor background ${active.result?.value})`);
+// a fresh profile opens the welcome / Copilot sign-in tour over everything (1.151); close it
+await call('Runtime.evaluate', { expression: "document.querySelector('.onboarding-a-close-btn')?.click()" });
+await sleep(1000);
 for (const type of ['mousePressed', 'mouseReleased'])   // keyboard focus for the shortcuts below
   await call('Input.dispatchMouseEvent', { type, x: 700, y: 300, button: 'left', clickCount: 1 });
 const shown = "[...document.querySelectorAll('.part.sidebar .title-label h2, .part.panel .action-item.checked .action-label," +
@@ -65,7 +74,8 @@ const shown = "[...document.querySelectorAll('.part.sidebar .title-label h2, .pa
 let failures = 0, borderline = 0; const reported = new Set();
 for (const [name, ...k] of VIEWS) {
   if (k.length) { await key(...k); await sleep(2500); }
-  const res = (await call('Runtime.evaluate', { expression: SCAN, returnByValue: true })).result?.value || [];
+  const pre = name === 'unfocused window' ? "document.querySelector('.part.titlebar').classList.add('inactive');" : '';
+  const res = (await call('Runtime.evaluate', { expression: pre + SCAN, returnByValue: true })).result?.value || [];
   const real = res.filter(f => !reported.has(f.part + f.text) && f.where !== 'ignore' &&
     !KNOWN.some(([re, , part]) => re.test(f.cls) && (!part || part === f.part)));
   const bad = real.filter(f => f.ratio < 2.8), warn = real.filter(f => f.ratio >= 2.8);

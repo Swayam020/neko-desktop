@@ -1,0 +1,20 @@
+# 顔文字 Kaomoji — cat moods: the cat face reacts to the last command (ok / failed / slow)
+add_newline = true
+format = "$directory$git_branch$git_status$java$line_break$cmd_duration$character"
+[directory]
+style = "bold #1670B5"
+format = "[$path]($style)[$read_only]($read_only_style) "
+truncation_length = 3
+truncation_symbol = "…/"
+[git_branch]
+format = "[on](#5D6A6C) [ $branch](bold #2C742C) "
+[git_status]
+format = "([$all_status$ahead_behind](#7A6500) )"
+[java]
+format = "[with](#5D6A6C) [ $version](#1B6062) "
+[cmd_duration]
+min_time = 2000
+format = "[\\(=￣ω￣=\\) zzz… that took $duration](#5D6A6C)\n"
+[character]
+success_symbol = "[\\(=^･ω･^=\\)](bold #202828) [❯](bold #1670B5)"
+error_symbol = "[\\(=ＴωＴ=\\)](bold #B23A2E) [❯](bold #B23A2E)"

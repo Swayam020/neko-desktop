@@ -1,0 +1,20 @@
+# 漢字 Kanji — labels: a kanji tile names each piece (所 place, 枝 branch, 珈 coffee = Java, 時 time)
+add_newline = true
+format = "$directory$git_branch$git_status$java$time$line_break$character"
+[directory]
+truncation_length = 3
+truncation_symbol = "…/"
+format = "[ 所 ](bold bg:#1670B5 fg:#FFFFFF)[ $path](bold #1670B5)  "
+[git_branch]
+format = "[ 枝 ](bold bg:#2C742C fg:#FFFFFF)[ $branch](bold #2C742C)  "
+[git_status]
+format = "([$all_status$ahead_behind](#7A6500)  )"
+[java]
+format = "[ 珈 ](bold bg:#7A6500 fg:#FFFFFF)[ $version](bold #7A6500)  "
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[ 時 ](bold bg:#202828 fg:#E4EDF1)[ $time](#5D6A6C)"
+[character]
+success_symbol = "[ 猫 ](bold bg:#202828 fg:#E4EDF1)[ ❯](bold #202828)"
+error_symbol = "[ 猫 ](bold bg:#B23A2E fg:#FFFFFF)[ ❯](bold #B23A2E)"

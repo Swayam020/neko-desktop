@@ -1,0 +1,41 @@
+# 猫 Neko — cosy: soft rounded pills (a language pill shows only inside that kind of project), one line, cat + leaf-green arrow, black-cat greeting (neko-fastfetch.jsonc)
+add_newline = true
+format = "$directory$git_branch$git_status$java$python$c$cpp$nodejs$docker_context$cmd_duration$time $character"
+[directory]
+truncation_length = 3
+truncation_symbol = "…/"
+format = "[](fg:#CBE4F6)[󰉋 $path](bg:#CBE4F6 fg:#1B2222)[](fg:#CBE4F6) "
+[git_branch]
+symbol = " "
+format = "[](fg:#DCEBD8)[$symbol$branch](bg:#DCEBD8 fg:#2C742C)[](fg:#DCEBD8) "
+[git_status]
+format = "([$all_status$ahead_behind](#7A6500) )"
+[java]
+symbol = " "
+format = "[](fg:#EFE6CC)[$symbol$version](bg:#EFE6CC fg:#7A6500)[](fg:#EFE6CC) "
+[python]
+symbol = " "
+format = "[](fg:#D5E9E8)[$symbol$version( \\($virtualenv\\))](bg:#D5E9E8 fg:#1B6062)[](fg:#D5E9E8) "
+[c]
+symbol = " "
+format = "[](fg:#DCE6EE)[$symbol$version](bg:#DCE6EE fg:#2D5A7A)[](fg:#DCE6EE) "
+[cpp]
+disabled = false
+symbol = " "
+format = "[](fg:#DCE6EE)[$symbol$version](bg:#DCE6EE fg:#2D5A7A)[](fg:#DCE6EE) "
+[nodejs]
+symbol = " "
+format = "[](fg:#E4EDCC)[$symbol$version](bg:#E4EDCC fg:#3F5A14)[](fg:#E4EDCC) "
+[docker_context]
+symbol = " "
+format = "[](fg:#D8EEFA)[$symbol$context](bg:#D8EEFA fg:#1267AA)[](fg:#D8EEFA) "
+[cmd_duration]
+min_time = 2000
+format = "[](fg:#EEF1F2)[took $duration](bg:#EEF1F2 fg:#5D6A6C)[](fg:#EEF1F2) "
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[](fg:#E4EDF1)[󰅐 $time](bg:#E4EDF1 fg:#5D6A6C)[](fg:#E4EDF1)"
+[character]
+success_symbol = "[󰄛](bold #202828) [❯](bold #2C742C)"
+error_symbol = "[󰄛](bold #202828) [❯](bold #B23A2E)"

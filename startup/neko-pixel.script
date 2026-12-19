@@ -1,0 +1,61 @@
+# Neko Pixel boot splash (Plymouth script plugin). Template: build.py fills @SKY@, @STEPn@, @DROPn@.
+# Sky field, pixel cat from behind + KURONEKO, 10 paw prints that light up as the boot goes on.
+
+Window.SetBackgroundTopColor(@SKY@);
+Window.SetBackgroundBottomColor(@SKY@);
+
+W = Window.GetWidth(); H = Window.GetHeight();
+if (H >= 1300) { k = "2"; step = @STEP2@; drop = @DROP2@; } else { k = "1"; step = @STEP1@; drop = @DROP1@; }
+
+logo.image = Image("logo-" + k + ".png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(Window.GetX() + W / 2 - logo.image.GetWidth() / 2);
+logo.sprite.SetY(Window.GetY() + H * 0.23);
+
+paw_on = Image("paw-on-" + k + ".png");
+paw_off = Image("paw-off-" + k + ".png");
+x0 = W / 2 - (9 * step + paw_on.GetWidth()) / 2;
+for (i = 0; i < 10; i++) {
+    paw[i] = Sprite(paw_off);
+    paw[i].SetX(Window.GetX() + x0 + i * step);
+    y = H * 0.77;
+    if (i % 2 == 0) y = y + drop;        # left and right feet: every other print sits lower
+    paw[i].SetY(Window.GetY() + y);
+}
+
+# Lit paws follow boot progress, but never fewer than one per 1.2 s, so the walk keeps going when progress stalls
+fun progress_callback(duration, progress) {
+    lit = Math.Int(progress * 10 + 0.3);
+    by_time = Math.Int(duration / 1.2);
+    if (by_time > lit) lit = by_time;
+    for (i = 0; i < 10; i++) {
+        if (i < lit) paw[i].SetImage(paw_on); else paw[i].SetImage(paw_off);
+    }
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+# Sprites made inside a function must live under global. or they vanish when it returns. Password prompt (no disk encryption today, but any prompt must stay visible) and boot messages
+fun show_prompt(text, bullets) {
+    global.prompt.image = Image.Text(text + "  " + bullets, 0.894, 0.929, 0.945);
+    global.prompt.sprite = Sprite(global.prompt.image);
+    global.prompt.sprite.SetX(Window.GetX() + W / 2 - global.prompt.image.GetWidth() / 2);
+    global.prompt.sprite.SetY(Window.GetY() + H * 0.66);
+    global.prompt.sprite.SetOpacity(1);
+}
+fun password_callback(text, bullet_count) {
+    stars = ""; for (i = 0; i < bullet_count; i++) stars = stars + "*";
+    show_prompt(text, stars);
+}
+fun question_callback(text, entry) { show_prompt(text, entry); }
+fun normal_callback() { if (global.prompt.sprite) global.prompt.sprite.SetOpacity(0); }
+Plymouth.SetDisplayPasswordFunction(password_callback);
+Plymouth.SetDisplayQuestionFunction(question_callback);
+Plymouth.SetDisplayNormalFunction(normal_callback);
+
+fun message_callback(text) {
+    global.msg.image = Image.Text(text, 0.894, 0.929, 0.945);
+    global.msg.sprite = Sprite(global.msg.image);
+    global.msg.sprite.SetX(Window.GetX() + W / 2 - global.msg.image.GetWidth() / 2);
+    global.msg.sprite.SetY(Window.GetY() + H * 0.95);
+}
+Plymouth.SetMessageFunction(message_callback);

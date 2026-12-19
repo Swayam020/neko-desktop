@@ -1,0 +1,24 @@
+# 空 Sora — sky strip: cat black → deep sky → sky → light sky → cloud → grass, like a slice of the wallpaper
+add_newline = true
+format = """[ 󰄛 ](bg:#202828 fg:#E4EDF1)[](fg:#202828 bg:#2D7690)$username[](fg:#2D7690 bg:#309CDC)$directory\
+[](fg:#309CDC bg:#6EC7F4)$git_branch[](fg:#6EC7F4 bg:#E4EDF1)$java[](fg:#E4EDF1 bg:#9EB060)$time[](fg:#9EB060)
+$character"""
+[username]
+show_always = true
+style_user = "bold bg:#2D7690 fg:#FFFFFF"
+format = "[ $user ]($style)"
+[directory]
+truncation_length = 3
+truncation_symbol = "…/"
+format = "[ $path ](bg:#309CDC fg:#0E2A3D)"
+[git_branch]
+format = "[  $branch ](bg:#6EC7F4 fg:#0E2A3D)"
+[java]
+format = "[  $version ](bg:#E4EDF1 fg:#1B2222)"
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[ 󰅐 $time ](bg:#9EB060 fg:#1E371E)"
+[character]
+success_symbol = "[❯](bold #1670B5)"
+error_symbol = "[❯](bold #B23A2E)"

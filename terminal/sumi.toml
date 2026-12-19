@@ -1,0 +1,32 @@
+# 墨 Sumi — ink: cat-black powerline blocks, cat-eye green git tag, time on the right
+add_newline = true
+format = """[╭─](#5D6A6C)[](#202828)$username[](fg:#202828 bg:#34403F)$directory\
+[](fg:#34403F bg:#B9D35A)$git_branch$git_status[](fg:#B9D35A bg:#1670B5)$java[](fg:#1670B5)\
+$cmd_duration$time
+$character"""
+[username]
+show_always = true
+style_user = "bold bg:#202828 fg:#E4EDF1"
+format = "[󰄛 $user ]($style)"
+[directory]
+style = "bg:#34403F fg:#E4EDF1"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+[git_branch]
+symbol = " "
+format = "[ $symbol$branch ](bold bg:#B9D35A fg:#202828)"
+[git_status]
+format = "[($all_status$ahead_behind )](bg:#B9D35A fg:#202828)"
+[java]
+symbol = " "
+format = "[ $symbol$version ](bg:#1670B5 fg:#FFFFFF)"
+[cmd_duration]
+format = "[ $duration](#5D6A6C)"
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[  󰅐 $time](#5D6A6C)"
+[character]
+success_symbol = "[╰─❯](bold #2C742C)"
+error_symbol = "[╰─❯](bold #B23A2E)"

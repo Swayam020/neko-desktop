@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "swayam"}],
+        "Category": "Date and Time",
+        "Description": "Time and date as two pills, calendar on click (Kuroneko)",
+        "Icon": "preferences-system-time",
+        "Id": "org.neko.clockpills",
+        "License": "GPL",
+        "Name": "Neko Clock",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
